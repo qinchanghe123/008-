@@ -1,301 +1,165 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>零零八公馆 - 芝加哥高端私密服务</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            /* 全局背景图 */
-            background: url('https://img.dingliuads.com/file/1797383245029_842c2dd68ac9260c12106ba02db39211.jpg') no-repeat center center fixed;
-            background-size: cover;
-            color: #fff;
-            line-height: 1.6;
-            min-height: 100vh;
-        }
+<!-- saved from url=(0014)about:internet -->
+<html data-immersive-translate-page-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 
-        /* 整个页面的外层容器：负责在屏幕大于内容最大宽度时，两侧溢出部分显示亮色背板，而内容区域本身保持原样（即直接看到背景图加黑色/半透明基调） */
-        .page-wrapper {
-            width: 100%;
-            min-height: 100vh;
-            /* 核心逻辑：当屏幕大于 900px 时，两侧或整体外扩采用亮色背板，把背景图夹在中间或由两侧衬托
-               如果您希望“文字描述的背景是图片，只有两侧超过图片最大宽度时才增加亮色的背板”，
-               可以通过给 page-wrapper 设置左右 padding 并在大屏时赋予亮色，或者让主体容器固定最大宽度，超出的两侧视口呈现亮色背板。
-               实现方案：让整个 body 左右留白或用伪元素在两侧填充亮色。
-            */
-        }
+<title>零零八公馆</title>
+<meta name="description" content="">
+<meta name="keywords" content="芝加哥唐人街 零零八公馆">
+<link href="./LIC... 柔柔家_files/iconfont.css" rel="stylesheet" type="text/css">
+<link href="./LIC... 柔柔家_files/newcomm.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="./LIC... 柔柔家_files/swiperbundle.css">
+<meta name="format-detection" content="telephone=no">
 
-        /* 使用媒体查询：当屏幕宽度超过 920px（即内容最大宽度之外的两侧），两侧显示亮色背板背景 */
-        @media (min-width: 920px) {
-            body {
-                /* 两侧超出最大宽度时显示亮色背板（例如浅灰色/米白色），中间通过 max-width 限制文字区直接透出背景图 */
-                background-color: #f0f2f5; /* 两侧溢出时的亮色背板底色 */
-                /* 此时背景图可以精准定位在中间的内容区，或者让body保持背景图但两侧用box-shadow/clip或伪元素遮挡。
-                   更完美的做法：让内容区使用背景图，而body两侧是亮色。 */
-            }
-        }
+<style>
+.bgcolor{background:#000000!important}
+.txtcolor{color:#000000!important}
+.halftxtcolor{color:#000000!important;opacity: 0.1;}
+.bdcolor{border-color:#000000!important}
+.subbgcolor{background:#f1f1f2!important}
+.subtxtcolor{color:#f1f1f2!important}
+.subbdcolor{border-color:#f1f1f2!important}
+.corner{border-top: 50px solid #000000;}
 
-        /* 让我们用最精准的结构实现：
-           主容器限制最大宽度为 860px。文字区域的背景就是那张大图（或半透明黑底透出大图）。
-           当屏幕宽于 860px 时，左右两侧多余的空间展示亮色背板。 */
+/* 中英双语排版样式：中文在上偏大，英文在下偏小，文字颜色设为白色 */
+.bilingual-item {
+    margin-bottom: 8px;
+}
+.bi-cn {
+    font-size: 19px !important;
+    font-weight: bold;
+    color: #ffffff !important;
+    display: block;
+    margin-bottom: 2px;
+}
+.bi-en {
+    font-size: 13px !important;
+    color: #ffffff !important;
+    display: block;
+    line-height: 1.3;
+    opacity: 0.85;
+}
 
-        body {
-            background-color: #f0f2f5; /* 默认针对超宽屏两侧的亮色背板 */
-            display: flex;
-            justify-content: center;
-        }
+/* 确保headerbg段落整体文本为白色 */
+#indexdesc {
+    color: #ffffff !important;
+}
+</style></head>
 
-        .main-container {
-            width: 100%;
-            max-width: 860px; /* 内容最大宽度 */
-            /* 文字描述区域的背景：使用您指定的背景图，并配上微黑半透明遮罩以保证白字清晰 */
-            background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), 
-                        url('https://img.dingliuads.com/file/1797383245029_842c2dd68ac9260c12106ba02db39211.jpg') no-repeat center center;
-            background-size: cover;
-            background-attachment: fixed;
-            min-height: 100vh;
-            padding: 30px 20px;
-            box-shadow: 0 0 30px rgba(0,0,0,0.5); /* 制造中间内容区与两侧亮色背板的立体分界 */
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 25px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            padding-bottom: 20px;
-        }
-        h1.cn-title {
-            font-size: 36px;
-            color: #ffd700;
-            margin-bottom: 5px;
-            letter-spacing: 2px;
-        }
-        p.en-title {
-            font-size: 15px;
-            color: #ccc;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* 声明文字样式栏 */
-        .notice-bar {
-            background: rgba(60, 50, 20, 0.85);
-            border: 1px solid rgba(255, 215, 0, 0.4);
-            color: #ffd700;
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            font-size: 15px;
-            line-height: 1.8;
-        }
-        .notice-item {
-            margin-bottom: 4px;
-        }
-        .notice-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .info-card {
-            background: rgba(20, 20, 20, 0.8);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-        }
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        @media (max-width: 600px) {
-            .info-grid {
-                grid-template-columns: 1fr;
-            }
-            .main-container {
-                padding: 15px;
-            }
-        }
-        .info-item .cn {
-            font-size: 17px;
-            color: #ffd700;
-            font-weight: bold;
-        }
-        .info-item .en {
-            font-size: 13px;
-            color: #aaa;
-        }
-        .section-title {
-            font-size: 22px;
-            color: #ffd700;
-            margin: 30px 0 15px 0;
-            border-left: 4px solid #ffd700;
-            padding-left: 10px;
-        }
-
-        .service-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .service-item {
-            background: rgba(30, 30, 30, 0.8);
-            border-radius: 8px;
-            padding: 14px 18px;
-            border-left: 3px solid #ff4d4d;
-            transition: transform 0.2s;
-        }
-        .service-item:hover {
-            transform: translateY(-2px);
-        }
-
-        /* 中英双语排版：中文在上且偏大，英文在下且偏小 */
-        .cn-text {
-            font-size: 19px;
-            font-weight: bold;
-            color: #ffffff;
-            margin-bottom: 4px;
-        }
-        .en-text {
-            font-size: 13px;
-            color: #aaaaaa;
-        }
-
-        .contact-section {
-            text-align: center;
-            background: rgba(20, 20, 20, 0.85);
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 30px;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-        }
-        .qr-code {
-            width: 170px;
-            height: 170px;
-            border-radius: 8px;
-            border: 2px solid #ffd700;
-            margin: 15px 0;
-            background: #fff;
-            padding: 5px;
-        }
-        .welcome-note {
-            background: rgba(40, 20, 20, 0.85);
-            border-radius: 8px;
-            padding: 20px;
-            margin-top: 25px;
-            border: 1px dashed #ffd700;
-        }
-        footer {
-            text-align: center;
-            margin-top: 30px;
-            font-size: 12px;
-            color: #888;
-        }
-    </style>
-</head>
 <body>
-    <!-- 中间主容器：背景是图片（加半透明黑罩），当屏幕大于 860px 时，两侧溢出部分显示亮色背板 (#f0f2f5) -->
-    <div class="main-container">
-        <header>
-            <h1 class="cn-title">零零八公馆</h1>
-            <p class="en-title">008 Mansion - Premium Private Club</p>
-        </header>
+	<header class="bgcolor">
+		<div class="pagewarp posre">
+		<a id="sitename" href="#" title="零零八公馆" class="fwb">零零八公馆</a>	
+<span class="mem"><i class="iconfont icon-daohang"></i></span>
+		</div>
+	</header>
+	<section class="pagewarp">
+						<div id="headerbg">
+			<div class="mark"></div>
+			<p id="indextitle" class="">.</p>
+			<p id="indexdesc">
+<span class="bilingual-item"><span class="bi-cn">✨网红 ✨模特 ✨留学生 ✨高端外围</span><span class="bi-en">✨Internet Celebrities ✨Models ✨International Students ✨High-end Escorts</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn">各国佳丽，每天至少3-5位美女住店，任你挑选。</span><span class="bi-en">Beauties from various countries, at least 3-5 ladies on-site daily for your selection.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn">各种丝袜与制服诱惑 AV女优 女友服务，莞式服务。</span><span class="bi-en">Various stockings & uniform temptations, AV idol, girlfriend service, and Dongguan-style service.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn">提供包夜 外送 陪游 陪酒 饭局。</span><span class="bi-en">Offering overnight services, outcalls, companion tours, drinking, and dinner dates.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn">为了让哥哥省时和方便,在联系前请哥哥详细阅读和了解妹子内容。最后请按照发给您的地址和要求停车，切勿停到邻居门前。</span><span class="bi-en">To save your time and convenience, please read the girl's details carefully before contacting. Please park according to the address and instructions provided, do not park in front of neighbors.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn">若未回复请点击下方电话联系。</span><span class="bi-en">If there is no reply, please call below.</span></span>
+<span class="bilingual-item"><span class="bi-cn">电话：3122961884</span><span class="bi-en">Phone: 3122961884</span></span>
+</p>
+						<p id="bgimg"><img src="https://img.dingliuads.com/file/1797383245029_842c2dd68ac9260c12106ba02db39211.jpg"></p>
+						<div class="pr canvasstyle"><canvas class="can" height="50" width="980"></canvas></div>
+		</div>
+				
+		<div id="tel">
+	<a href="tel:3122961884" class="telcolor">
+		3122961884 来电预约
+		<i class="iconfont icon-dianhuatubiao"></i>
+	</a>
+</div>
+<div id="servicetimewarp">
+	<span id="servicetime" class="ib">
+	<span class="bilingual-item" style="display:inline-block; text-align:center;">
+		<span class="bi-cn" style="font-size:15px !important; display:inline; color:#ffffff !important;">营业时间：周一到周五10AM-1AM 周末10AM-2AM</span>
+		<span class="bi-en" style="display:block; color:#ffffff !important;">Hours: Mon-Fri 10AM-1AM | Sat-Sun 10AM-2AM</span>
+	</span>
+	</span>
+</div>
 
-        <!-- 文字声明 -->
-        <div class="notice-bar">
-            <div class="notice-item">💡 从不私发信息打扰客户</div>
-            <div class="notice-item">☎️ English Contact: 3122961884</div>
-            <div class="notice-item">⚠️ 微信加不上请直接短信或致电</div>
-        </div>
-
-        <div class="info-card">
-            <div class="info-grid">
-                <div class="info-item">
-                    <div class="cn">📍 地址：芝加哥唐人街附近</div>
-                    <div class="en">Address: Near Chicago Chinatown</div>
-                </div>
-                <div class="info-item">
-                    <div class="cn">📞 电话：3122961884</div>
-                    <div class="en">Phone: 312-296-1884</div>
-                </div>
-                <div class="info-item" style="grid-column: span 2;">
-                    <div class="cn">🕒 营业时间：周一到周五10AM-1AM 周末10AM-2AM</div>
-                    <div class="en">Hours: Mon-Fri 10AM-1AM | Sat-Sun 10AM-2AM</div>
-                </div>
-            </div>
-        </div>
-
-        <h2 class="section-title">服务项目与价格 / Service Menu</h2>
-        
-        <div class="service-list">
-            <div class="service-item">
-                <div class="cn-text">200$ - 30分钟 (洗澡、调情、无套口交、做一次)</div>
-                <div class="en-text">$200 - 30 Minutes: Shower, flirting, unshielded oral service, and 1 session</div>
-            </div>
-
-            <div class="service-item">
-                <div class="cn-text">300$ - 60分钟 (女友或莞式服务、做一次)</div>
-                <div class="en-text">$300 - 60 Minutes: Girlfriend experience or Dongguan-style service, 1 session</div>
-            </div>
-
-            <div class="service-item">
-                <div class="cn-text">500$ - 90分钟 (一次或者做两次，含口爆一次+莞式+做)</div>
-                <div class="en-text">$500 - 90 Minutes: 1 or 2 sessions (Includes facial, Dongguan-style, and full service)</div>
-            </div>
-
-            <div class="service-item">
-                <div class="cn-text">300 / 500 / 800$ - 高端外围服务 (外围美女、留学生、网红，含高级日式及东莞服务)</div>
-                <div class="en-text">$300 / $500 / $800 - High-end Elite Service: Models, international students, internet celebrities. Includes premium Japanese & Dongguan services.</div>
-            </div>
-
-            <div class="service-item">
-                <div class="cn-text">1000$ - 双飞、多P服务 (让您真正成为AV中的国王，同时享受不同的女人)</div>
-                <div class="en-text">$1000 - Double/Multi-Girl Service: Experience royal treatment with multiple women simultaneously.</div>
-            </div>
-
-            <div class="service-item">
-                <div class="cn-text">800 - 1000$ / 小时 - 外送服务 (需预约，价格根据当天女孩定价)</div>
-                <div class="en-text">$800 - $1000 / Hour - Outcall Service (Reservation required; pricing varies by girl of the day).</div>
-            </div>
-
-            <div class="service-item">
-                <div class="cn-text">2000 - 3000$ - 包夜服务 (10小时)</div>
-                <div class="en-text">$2000 - $3000 - Overnight Service (10 Hours)</div>
-            </div>
-        </div>
-
-        <div class="welcome-note">
-            <div class="cn-text" style="font-size: 18px;">高级私密定制服务</div>
-            <div class="en-text" style="margin-bottom: 8px;">High-End Customized Private Services</div>
-            <div class="cn-text" style="font-size: 15px; font-weight: normal; margin-bottom: 6px;">
-                提供高端各类人群私密服务。高端美女、网红经过本俱乐部培训，可接受各种角色、业务、空降伴游。本俱乐部会根据会员需求制定相应的详细行程安排供您选择。
-            </div>
-            <div class="en-text">
-                Providing confidential VIP services for elite clientele. Trained beauties and influencers available for roleplay, business companioning, and custom itineraries tailored to member requests.
-            </div>
-        </div>
-
-        <div class="contact-section">
-            <div class="cn-text">扫码添加联系方式</div>
-            <div class="en-text">Scan QR Code to Connect</div>
-            <img src="https://img.dingliuads.com/file/1797383388473_lQDPJxLHb-SEwDXNBGvNA3iwD3-ylZl3atMK8LI9_I-SAA_888_1131.jpg" alt="Contact QR Code" class="qr-code">
-            <div class="cn-text" style="font-size: 16px; margin-top: 10px;">电话预约：3122961884</div>
-            <div class="en-text">Phone Reservation: 312-296-1884</div>
-        </div>
-
-        <div class="welcome-note" style="text-align: center;">
-            <div class="cn-text" style="font-size: 15px; font-weight: normal;">选择“伊甸园”就选择了“贴心管家式”服务、感谢各位长期以来的支持与厚爱。相信绝对不会让您失望。</div>
-            <div class="en-text" style="margin-top: 4px;">Choosing "Eden" means choosing "attentive butler-style" service. Thank you for your continued support and love. We guarantee you won't be disappointed.</div>
-        </div>
-
-        <footer>
-            <p>&copy; 零零八公馆 008 Mansion. All Rights Reserved.</p>
-        </footer>
-    </div>
+<div id="addrs" class="tcenter pl10 bglightdark" style="margin-top: 15px;">
+	<span class="bilingual-item">
+		<span class="bi-cn" style="font-size:16px !important; color:#000000 !important;">芝加哥唐人街附近</span>
+		<span class="bi-en" style="color:#666666 !important;">Near Chicago Chinatown</span>
+	</span>
+</div>
+				<div id="specialtweets" class="pl15 pt5 wbgcolor">
+						<a class="underborder posre" href="#"><strong>1</strong><span class="vid"><span class="bi-cn" style="font-size:14px; display:inline; color:#000000 !important;">从不私发信息打扰客户</span></span><i class="vid icon iconfont icon-xiangyou posabs"></i></a>
+						<a class="underborder posre" href="#"><strong>2</strong><span class="vid"><span class="bi-cn" style="font-size:14px; display:inline; color:#000000 !important;">English ☎️：3122961884</span></span><i class="vid icon iconfont icon-xiangyou posabs"></i></a>
+						<a class="underborder posre" href="#"><strong>3</strong><span class="vid"><span class="bi-cn" style="font-size:14px; display:inline; color:#000000 !important;">如需咨询请直接致电</span></span><i class="vid icon iconfont icon-xiangyou posabs"></i></a>
+					</div>
+				<div class="pagewarp gbw height40 lineheight40 fs18"><marquee scrollamount="1">营业时间 周一到周五10AM-1AM 周末10AM-2AM</marquee></div>
+		<div class="subbgcolor">
+			<p id="servicetitle" class="txtcolor">
+			<img src="./LIC... 柔柔家_files/woman.png"> 
+			本俱乐部一直本着“ 升级的是服务 不变的是理念”。 
+			<img src="./LIC... 柔柔家_files/woman.png"></p>
+			<p id="servicedesc" class="blackcolor" style="padding: 15px;">
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">“各种多样化的服务项目，满足您的各类需求!” 随时致电☎️：3122961884</span><span class="bi-en" style="color:#666666 !important;">"Various diversified service items to meet your various needs!" Call anytime ☎️: 3122961884</span></span>
+<br><br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">服务流程及明细</span><span class="bi-en" style="color:#666666 !important;">Service Details & Pricing</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 200$ - 30分钟 (洗澡、调情、无套口交、做、洗澡)</span><span class="bi-en" style="color:#666666 !important;">$200 - 30 mins: Shower, flirting, unshielded oral, session, shower</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 300$ - 60分钟 (女友或莞式服务做一次)</span><span class="bi-en" style="color:#666666 !important;">$300 - 60 mins: Girlfriend or Dongguan-style service (1 session)</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 500$ - 90分钟 (一次或者做两次，含口爆一次 + 莞式 + 做)</span><span class="bi-en" style="color:#666666 !important;">$500 - 90 mins: 1 or 2 sessions (Includes facial, Dongguan-style & full service)</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 300 / 500 / 800$ - 高端外围服务，外围美女，留学生，网红。包含高级日式以及东莞服务。</span><span class="bi-en" style="color:#666666 !important;">$300 / $500 / $800 - High-end escort service: models, international students, influencers. Includes premium Japanese and Dongguan services.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 1000$ - 双飞、多P服务，让您真的成为AV中的国王，同时享受不同的女人</span><span class="bi-en" style="color:#666666 !important;">$1000 - Double / Multi-girl service, make you a true king in AV, enjoying different women simultaneously.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 800 - 1000$ / 小时 - 外送服务 (需预约) 价格根据当天女孩定价。每个女孩价格不一样。</span><span class="bi-en" style="color:#666666 !important;">$800 - $1000 / hour - Outcall service (Reservation required). Pricing varies by the girl of the day.</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">🔞 包夜服务 2000 - 3000$ (10小时)</span><span class="bi-en" style="color:#666666 !important;">Overnight service: $2000 - $3000 (10 hours)</span></span>
+<br>
+<span class="bilingual-item"><span class="bi-cn" style="color:#000000 !important;">提供高端各类人群私密服务。高端美女、网红经过本俱乐部的培训，可接受各种角色、业务、空降伴游。本俱乐部会根据会员需求制定相应的详细行程安排供您选择。选择“伊甸园”就选择了“贴心管家式”服务、感谢各位长期以来的支持与厚爱。相信绝对不会让您失望。</span><span class="bi-en" style="color:#666666 !important;">Providing high-end private services for all types of elite clients. Trained elite beauties and influencers are available for various roles, businesses, and companion travel. We customize detailed itineraries based on member needs. Choosing us means choosing attentive butler-style service. Thank you for your continued support; we guarantee you won't be disappointed.</span></span>
+<br><br>
+<span class="bilingual-item" style="text-align:center;"><span class="bi-cn" style="color:#000000 !important;">联系方式二维码：</span><span class="bi-en" style="color:#666666 !important;">Contact QR Code:</span></span>
+<img src="https://img.dingliuads.com/file/1797383388473_lQDPJxLHb-SEwDXNBGvNA3iwD3-ylZl3atMK8LI9_I-SAA_888_1131.jpg" style="max-width:200px;display:block;margin:10px auto;">
+</p>
+			<div class="clear pt10">&nbsp;</div>
+		</div>
+			</section>
+		<footer class="pagewarp pt20 pb20 pl20 pr20">	
+		<div class="pt20 tc">
+		<img src="https://img.dingliuads.com/file/1797383388473_lQDPJxLHb-SEwDXNBGvNA3iwD3-ylZl3atMK8LI9_I-SAA_888_1131.jpg" alt="零零八公馆" class="userportrait footeruserportrait" style="width:100px; height:100px; border-radius:50%;">
+	</div>
+		
+		<div class="pt10 fs26 cw tc">
+		零零八公馆
+	</div>
+			
+		<div class="tc newdark pt20">
+	TEL : 3122961884
+	</div>
+	
+	<div style="border-top:0.5px #7e7e7e solid" class="mt10 mb10"></div>
+</footer>
+<div id="markwarp" style="display: none;">
+	<div class="title"><span class="fs25 cw pl20">零零八公馆</span><i class="close iconfont icon-x-copy"></i></div>
+	<ul>		
+		<li><a href="#"><i class="iconfont icon-dog mr10"></i><span class="telcolor">狼友</span>登录</a></li>
+		<li><a href="#"><i class="iconfont icon-huiyuan mr10"></i>会员注册</a></li>
+		<li><a href="#"><i class="iconfont icon-sheding mr10"></i>站长登录</a></li>
+	</ul>
+</div>	<script src="./LIC... 柔柔家_files/jquery.js.下载"></script>
+	<script src="./LIC... 柔柔家_files/clipboard.min.js.下载"></script>
+	<script src="./LIC... 柔柔家_files/swipe8.js.下载"></script>	
+	<script src="./LIC... 柔柔家_files/comm.js.下载"></script>
+	<script src="./LIC... 柔柔家_files/init.js.下载"></script>
 </body>
 </html>
