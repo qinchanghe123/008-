@@ -1,0 +1,469 @@
+// 公用方法
+const max_file_size = 1024*1024*1;
+const max_width = 650;
+const max_height = 650;
+var IMG_FILE = /image.*/;
+var pendingRequests = {};
+var postFlag = false;
+
+var errorNum = 0;
+var savePostData;
+var savePostUrl;
+var saveCallBack;
+/*
+ * jQuery.ajaxPrefilter(function(options, originalOptions, jqXHR) { var key =
+ * options.url;if (!pendingRequests[key]) { pendingRequests[key] = jqXHR;} else {
+ * jqXHR.abort();// 放弃后触发的提交 } var complete = options.complete; options.complete =
+ * function(jqXHR, textStatus) { pendingRequests[key] = null; if
+ * (jQuery.isFunction(complete)) { complete.apply(this, arguments);} };});
+ */
+// 获取表单内容
+function getFormJson(frm) {
+	var o = {};
+	$(frm).each(
+			function() {
+				if ($(this).attr("type") == "checkbox"
+						|| $(this).attr("type") == "radio") {
+					if (!$(this).is(':checked')) {
+						return true;
+					}
+				}
+				if (o[this.name] !== undefined) {
+					if (!o[this.name].push) {
+						o[this.name] = [ o[this.name] ];
+					}
+					o[this.name].push(this.value || '');
+				} else {
+					o[this.name] = this.value || '';
+				}
+			});
+	return o;
+}
+
+// 提交数据
+function post_data(url, postdata , callback, isloading) {
+
+	var loading = true;
+	if(isloading == false){
+		var loading = false;
+	}
+	if($("#tips").length > 0){
+		return;
+	}
+	if(postFlag) return;
+	postFlag = true;
+	if(loading){
+		$("#laoding").show();
+		$("#laodingbg").show();
+	}
+	var formData = new FormData();
+	for (x in postdata){
+		if(x!=""){
+			if($("input[name='" + x + "']").attr("type") == 'file'){
+				for(filex=0;filex < $("input[name='" + x + "']").length;filex++){
+					upfile = $("input[name='" + x + "']").get(filex).files[0];
+					
+					if($("input[name='" + x + "']").val().length > 0){
+						img = $("input[name='" + x + "']").eq(filex).parent().find("img")[0];
+						/*if(!IMG_FILE.test(upfile.type)){
+							tips('您上传的图片格式错误');
+							return false;
+						}*/
+						if(upfile.size > max_file_size && img && img.naturalWidth > max_width){
+							newupfile = compress(upfile,img);
+							if(newupfile){
+								upfile = newupfile;
+							}
+							//console.log(upfile.type,upfile.name,img.naturalWidth,img.naturalHeight);
+							//console.log(upfile);
+						}
+						formData.append(x, upfile);
+					//return false;
+					}
+				}
+			}else{
+				formData.append(x,postdata[x]);
+			}
+		}
+	}
+	if(errorNum == 0){
+		savePostData = postdata;
+		savePostUrl = url;
+		saveCallBack = callback;
+	}
+	try {
+	$.ajax(url, {
+		type : 'POST',
+		data : formData,
+		dataType : "json",
+		timeout : 30000, 
+		contentType: false,
+    processData: false,
+    mimeType: "multipart/form-data",
+    enctype: 'multipart/form-data',
+    cache : false,
+	  // async:false,
+		success : function(data) {
+			postFlag = false;
+			showloading();
+			// 后端数据回写到页面中
+			callback(data);
+		},
+		error : function(jqXHR, textStatus, errorThrown) {
+			postFlag = false;
+			hideloading();
+			if (errorThrown != 'abort' || textStatus == 'timeout') {
+				if(errorNum < 3){
+					errorNum = errorNum +1;
+					tips('正在提交中，请耐心等待');
+					window.setTimeout(function(){
+						post_data(savePostUrl,savePostData,saveCallBack);
+					},200);
+				}else{
+					errorNum = 0;
+					tips('网络超时，请稍后再试');
+				}
+			}
+		}
+	});
+	}	catch(err){
+		postFlag = false;
+		hideloading();
+		tips("系统异常，请刷新重试");
+}
+}
+
+function showloading(){
+	$("#laoding").hide();
+	$("#laodingbg").hide();
+	$("#tips").fadeIn();
+}
+
+function hideloading(){
+	$("#laoding").hide();
+	$("#laodingbg").hide();
+	$("#tips").fadeIn();
+}
+
+// 写Cookie
+function addCookie(objName, objValue, objHours) {
+    var str = objName + "=" + escape(objValue) + ";path=/";
+    if (objHours > 0) {// 为0时不设定过期时间，浏览器关闭时cookie自动消失
+        var date = new Date();
+        var ms = objHours * 3600 * 1000;
+        date.setTime(date.getTime() + ms);
+        str += ";expires=" + date.toGMTString();
+    }
+    // console.log(str);
+    if(!localStorage.getItem(objName) && typeof(objValue) == "undefined"){
+		localStorage.setItem(objName,objValue);	
+	}    
+    document.cookie = str;
+}
+
+// 读Cookie
+function getCookie(objName) {// 获取指定名称的cookie的值
+	str = document.cookie;
+	str = str.replace(/\s/g, ""); 
+    var arrStr = str.split(";");
+    for (var i = 0;i < arrStr.length;i++) {
+        var temp = arrStr[i].split("=");
+        if (temp[0] == objName) return unescape(temp[1]);
+    }
+    if(localStorage.getItem(objName)){
+		objValue = localStorage.getItem(objName);
+		addCookie(objName,objValue);	
+	}
+    return "";
+}
+
+// 删除cookie
+function delCookie(name)
+{
+	if(localStorage.getItem(objName)){
+		localStorage.removeItem(name);
+	}
+	document.cookie = name + "=;expires=" + (new Date(0)).toGMTString();
+}
+
+// 等待图片加载完毕在执行
+function wait_for_img(obj, callback) {
+	var max_img_size = $(obj).length;
+	var load_img_size = 0;
+	if(max_img_size>0){
+		$(obj).one('error',function(){
+			load_img_size++;
+			if (max_img_size == load_img_size) callback();
+			return;
+		});
+		$(obj).one('load', function() {
+			load_img_size++;
+			if (max_img_size == load_img_size) callback();
+			return;
+		}).each(function() {
+			if (this.complete) $(this).load();
+		});
+	}else{
+		callback();
+		return;
+	}
+}
+
+
+function reloadpage(){
+	location.reload(true);
+}
+// 扩展最大宽度
+(function($) {
+	$.fn.picMax = function(boxWidth, boxHeight, seed) {
+	    this.each(function() {
+		// var newimgHeight = boxHeight;//图片新高度
+		// var newimgWidth;//图片新宽度
+		var imgheight = $(this).height();// 图片实际高度
+		var imgwidth = $(this).width();// 图片实际宽度
+		if (imgwidth > 0) {
+		    /* 根据原始图片宽高比例 计算出新的图片宽度 */
+		    var scale = imgwidth / imgheight;
+		    var inputscale = boxWidth / boxHeight;
+		    if (scale > inputscale) {
+			newheight = boxWidth / imgwidth * imgheight;
+			ntop = ((newheight * (seed - 1)) / 2) - ((boxHeight - newheight) / 2);
+			nleft = ((boxWidth * (seed - 1)) / 2);
+			$(this).css({"width": boxWidth * seed, "height": newheight * seed, "display": "block", "margin-top": -ntop, "margin-left": -nleft});
+			$(this).attr("active-data", "over");
+		    } else {
+			newwidth = boxHeight / imgheight * imgwidth;
+			ntop = (boxHeight * (seed - 1)) / 2;
+			nleft = ((newwidth * (seed - 1)) / 2) - ((boxWidth - newwidth) / 2);
+
+			$(this).css({"width": newwidth * seed, "height": boxHeight * seed, "display": "block", "margin-left": -nleft, "margin-top": -ntop});
+			$(this).attr("active-data", "over");
+		    }
+		}
+	 });
+	}
+})(jQuery);
+
+// 公用弹出窗
+var tipsTimer = null;
+function tips(content , callback , parentobj){
+	
+		if($("#tips").length > 0){
+			$("#tips").remove();
+			clearTimeout(tipsTimer);
+			tipsTimer = null;
+		}
+		if(parentobj){
+			$(parentobj).append("<span id='tips'></span>");
+		}else{
+			$("body").append("<span id='tips'></span>");
+		}
+		$("#tips").html(content);
+		
+		mheight = $("#tips").height();
+		mwidth = $("#tips").outerWidth(true);
+		//if(mwidth * 2 > $(window).width() || mwidth > 400){
+		//mwidth = mwidth /2 + 6;
+		//}
+		mwidth = (mwidth+20) /2;
+		$("#tips").hide();
+		if(parentobj){
+			$("#tips").css({
+				'position':'absolute',
+				'z-index':'999',
+				'top':'50%',
+				'left':'50%',
+				'background':'rgba(0,0,0,0.8)',
+				'border-radius':'5px',
+				'color':'#fff',
+				'line-height':'35px',
+				'font-size':'14px',
+				'padding':'0 20px',
+				'margin-left': '-' + mwidth + 'px',
+				'margin-top': '-' + mheight + 'px'
+			});
+		}else{
+			$("#tips").css({
+				'position':'fixed',
+				'z-index':'999',
+				'top':'50%',
+				'left':'50%',
+				'background':'rgba(0,0,0,0.8)',
+				'border-radius':'5px',
+				'color':'#fff',
+				'line-height':'35px',
+				'font-size':'14px',
+				'padding':'0 20px',
+				'margin-left': '-' + mwidth + 'px',
+				'margin-top': '-' + mheight + 'px'
+			});/*'line-height':'40px',
+			'font-size':'16px',
+			'padding':'20px 40px',*/
+		}
+		$("#tips").fadeIn();
+		if(tipsTimer == null){
+			tipsTimer = window.setTimeout(function(){
+				if($("#tips").length > 0)
+					$("#tips").fadeOut(
+						function(){
+							$("#tips").remove();
+							if(callback) {
+								callback();
+							}
+							tipsTimer = null;
+						});
+			},3000);
+		}
+		/*
+		$(document).click(callback,function(){
+			if($("#tips").length > 0){
+				$("#tips").fadeOut(callback,
+					function(){
+						console.log(callback);
+						$("#tips").remove();
+						if(callback) {
+							callback();
+						}
+						tipsTimer = null;
+					});
+			}
+		});*/
+}
+
+$(document).on("click","input[type='submit']",function(){
+	// $(this).attr("disabled","true");
+});
+
+$("input").bind('keydown', function(event) {
+	if (event.keyCode == "13") {
+		$(this).parents("form").find(".generalbtn").click();
+	}
+});
+
+function showpop(opt){
+	if($("#popshade").length<=0){
+		$("body").append('<div id="popshade"></div><div id="pop"><div id="poptitle"></div><div id="popcontent"></div><div id="popbtnbar"></div><a class="close" >X</a></div>');		
+	}else{
+		$("#popshade").show();
+		$("#pop").show();
+	}
+	
+	
+	if(opt.hasOwnProperty('title') && opt.title){
+		$("#poptitle").html(opt.title);
+	}else{
+		$("#poptitle").hide();
+	}
+	
+	if(opt.hasOwnProperty('content') && opt.content){
+		$("#popcontent").html(opt.content);
+	}else{
+		$("#popcontent").hide();
+	}
+	
+	if(opt.hasOwnProperty('btn') && opt.btn){
+		btnstr = '';
+		for(x=0; x < opt.btn.length ; x++){
+			if(x==0){
+				idstr = 'btnyes';
+				btnstr = btnstr + '<a id="' + idstr + '" class="btn btn-def">' + opt.btn[x] + '</a>';
+			}else{
+				idstr = 'btn' + x;
+				btnstr = btnstr + '<a id="' + idstr + '" class="btn btn-war">' + opt.btn[x] + '</a>';
+			}			 
+		}
+		$("#popbtnbar").html(btnstr);
+	}else{
+		$("#popbtnbar").hide();
+	}
+	
+	if(opt.hasOwnProperty('btn1') && opt.btn1){
+		$("#btn1").click(function(){
+			opt.btn1();
+			closepop();
+	})
+	}
+	
+	$("#pop").css({"left":($(window).width()-$("#pop").width())/2,"top":($(window).height()-$("#pop").height())/2});
+	
+	if(opt.hasOwnProperty('yes') && opt.yes){
+		$("#btnyes").click(function(){
+			opt.yes();
+		});
+	}
+	
+	if(opt.hasOwnProperty('showover')){
+		opt.showover();
+	}
+}
+
+function closepop(callback){
+	$("#popshade").remove();
+	$("#pop").remove();
+	if(callback) {
+		callback();
+	}
+}
+$(document).on("click",".close",function(){
+	closepop();
+})
+
+function compress(file,img){
+	//console.log(file.type,file.name,img.naturalWidth,img.naturalHeight);
+	if(file.size > max_file_size){
+		rd = max_width / img.naturalWidth;
+		w = max_width;
+		h = img.naturalHeight * rd;
+		var $canvas = $('<canvas></canvas>'),
+  canvas = $canvas[0],
+  ctx = canvas.getContext('2d');		
+		let anw = document.createAttribute("width");
+  anw.nodeValue = w;
+  let anh = document.createAttribute("height");
+  anh.nodeValue = h;
+  canvas.setAttributeNode(anw);
+  canvas.setAttributeNode(anh);
+
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  
+  const base64 = canvas.toDataURL(file.type, 0.8);// 压缩后质量
+  const bytes = window.atob(base64.split(',')[1]);
+  const ab = new ArrayBuffer(bytes.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < bytes.length; i++) {
+      ia[i] = bytes.charCodeAt(i);
+  }
+  blob = new Blob([ab], {type: file.type});
+  $(canvas).remove();
+		if (blob) {return new File([blob], file.name, {type:file.type})}
+		return false;
+	}
+}
+
+function addshowmore(parentobj){
+		var morebtn = '<div class="showmore bd1015 bgdark"><a class="layui-btn layui-btn-fluid loginBtn layui-bg-black">Read More...</a></div>';
+		$(parentobj).append(morebtn);
+}
+
+function removeshowmore(){
+		$(".showmore").remove();
+}
+$(document).on('paste',"input,textarea",function(e){ 
+	e.stopPropagation();
+    e.preventDefault();
+    var text = '', event = (e.originalEvent || e);
+	if (event.clipboardData && event.clipboardData.getData) {
+        text = event.clipboardData.getData('text/plain');
+    } else if (window.clipboardData && window.clipboardData.getData) {
+        text = window.clipboardData.getData('Text');
+    }
+    //去除文本头尾的空白符
+    text = text.trim(); 
+    if (document.queryCommandSupported('insertText')) {
+        document.execCommand('insertText', false, text);
+    } else {
+        document.execCommand('paste', false, text);
+    }
+	//document.querySelector("input").value = data;
+});

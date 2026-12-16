@@ -1,0 +1,165 @@
+$("header span i.icon-daohang").click(function() {
+	$("#markwarp").slideDown(300);
+})
+$("#markwarp .close").click(function() {
+	$("#markwarp").slideUp(300);
+});
+
+$(document).ready(function() {
+	$(".canvasstyle").each(function() {
+		var thiscanvas = $(this).find(".can");
+		
+		var thisheight = $(this).height();
+		var thiswidth = $(this).width();
+
+		thiscanvas[0].height = thisheight;
+		thiscanvas[0].width = thiswidth;
+		var cans = thiscanvas[0].getContext('2d');
+
+		cans.beginPath();
+
+		cans.moveTo(0, 30);
+		cans.bezierCurveTo(0, 30, thiswidth / 2, 50, thiswidth, 0);
+		cans.lineTo(thiswidth, 50);
+		cans.lineTo(0, 50);
+		cans.lineTo(0, 30);
+		cans.closePath();
+		cans.fillStyle = 'rgba(153,153,153,0.5)';// 
+		cans.fill();
+
+		cans.beginPath();
+		cans.moveTo(0, 0);
+		cans.bezierCurveTo(0, 0, thiswidth / 2, 50, thiswidth, 30);
+		cans.lineTo(thiswidth, 50);
+		cans.lineTo(0, 50);
+		cans.lineTo(0, 30);
+		cans.closePath();
+		cans.fillStyle = '#ffffff';// 
+		cans.fill();
+
+	});
+
+	$(".canvasstyle1").each(function() {
+		var thiscanvas = $(this).find(".can");
+		// console.log(thiscanvas);
+		var thisheight = $(this).height();
+		var thiswidth = $(this).width();
+
+		thiscanvas[0].height = thisheight;
+		thiscanvas[0].width = thiswidth;
+		var cans = thiscanvas[0].getContext('2d');
+
+		cans.beginPath();
+
+		cans.moveTo(0, 30);
+		cans.bezierCurveTo(0, 30, thiswidth / 2, 50, thiswidth, 0);
+		cans.lineTo(thiswidth, 50);
+		cans.lineTo(0, 50);
+		cans.lineTo(0, 30);
+		cans.closePath();
+		cans.fillStyle = 'rgba(153,153,153,0.5)';// 本来这里最初使用的是red，截图一看，傻眼了，怕上街被爱国者打啊，其实你懂的~~
+		cans.fill();
+
+		cans.beginPath();
+		cans.moveTo(0, 0);
+		cans.bezierCurveTo(0, 0, thiswidth / 2, 50, thiswidth, 30);
+		cans.lineTo(thiswidth, 50);
+		cans.lineTo(0, 50);
+		cans.lineTo(0, 30);
+		cans.closePath();
+		cans.fillStyle = '#333';// 本来这里最初使用的是red，截图一看，傻眼了，怕上街被爱国者打啊，其实你懂的~~
+		cans.fill();
+
+	});
+	
+	if($("#moreinfobar").length > 0){
+		$("#moreinfobar input").each(function(){
+			$(this).attr("size", $(this).val().length);
+		});
+	}
+	
+	
+});
+
+var clipboard = new ClipboardJS('.tocopy');
+clipboard.on('success', function(e){
+	e.clearSelection();
+    tips('复制成功',);
+});
+clipboard.on('error', function(e){
+	e.clearSelection();
+	tips('复制失败，请长按复制');
+});
+
+
+if(typeof(setCookie) != "function") { // FunName为函数名称
+	function setCookie(NameOfCookie, value, expiredays) {
+		var ExpireDate = new Date();
+		ExpireDate.setTime(ExpireDate.getTime() + (expiredays * 24 * 3600 * 1000));
+		document.cookie = NameOfCookie + "=" + escape(value) + ((expiredays == null) ? "": "; expires=" + ExpireDate.toGMTString());
+		}
+		///获取cookie值
+		function getCookie(NameOfCookie) {
+		if (document.cookie.length > 0) {
+		begin = document.cookie.indexOf(NameOfCookie + "=");
+		if (begin != -1) {
+		begin += NameOfCookie.length + 1;
+		end = document.cookie.indexOf(";", begin);
+		if (end == -1) end = document.cookie.length;
+		return unescape(document.cookie.substring(begin, end));
+		}
+		}
+		return null;
+		}
+		///删除cookie
+		function delCookie(NameOfCookie) {
+		if (getCookie(NameOfCookie)) {
+		document.cookie = NameOfCookie + "=" + "; expires=Thu, 01-Jan-70 00:00:01 GMT";
+		}
+		}
+ } 
+
+/*
+$(document).ready(function(){
+	var hidenes = getCookie('hidenes');
+	//console.log(hidenes,getCookie('hidenes'));
+	if(hidenes != '1'){
+	insobj = "<div id='nes' style='background: rgba(11, 87, 208, 0.16);padding: 10px;position: relative;'><span style='display: inline-block;vertical-align: baseline;line-height: 24px;'>Not Enough Storage</span><img style='vertical-align: bottom;position: absolute;right: 10px;' class='closenes' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAa0lEQVR4AeWSsREDIQwEtwlRhO3vP0JFPLgeHJDdnEfBh2y8F2hHnM5FJ1AayRtLshiE6F8WHUsw9kT0m8BDMFlMotZ10rzuaHtS63qo6s8HWkaLFXpo5ErXyKWukS25dRM5sXz+Pt+Ls/kBnolC6l7shJkAAAAASUVORK5CYII'></div>";
+	$("header").after(insobj);	
+	$('.closenes').click(function(){$('#nes').remove();setCookie('hidenes','1',43200)});
+	}
+});
+*/
+
+if($("#video_play").length > 0){
+	var Media = document.getElementById("video_play");
+	
+	/*var bodyW = document.documentElement.clientWidth;
+	var bodyH = document.documentElement.clientHeight;*/
+	
+	$(".play").click(function(){
+		//console.log(Media.networkState,Media.readyState);
+		//if(Media.readyState!=0){
+		$("#videowarp").show();
+		Media.play();
+		//}
+	})
+	
+	Media.addEventListener('abort',function(){
+		videoend();
+	});
+	Media.addEventListener('ended',function(){
+		videoend();
+	});
+	/*
+	Media.addEventListener('pause',function(){
+		videoend();
+	});*/
+	$(".stop").click(function(){
+		$("#videowarp").hide();
+		Media.pause();
+	});
+	function videoend(){
+		$("#videowarp").hide();
+	}
+}
